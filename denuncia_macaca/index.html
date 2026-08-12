@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MACACA — Teste do Módulo de Denúncias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde-escuro:#1E3D17;
+    --verde-medio:#4A7729;
+    --verde-claro:#8DC63F;
+    --dourado-claro:#E8A33D;
+    --dourado-escuro:#C5752A;
+    --cinza-escuro:#2B2B2B;
+    --cinza-medio:#5A5A5A;
+    --cinza-claro:#EDEDED;
+    --branco:#FFFFFF;
+    --raio:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito Sans', sans-serif;
+    background:var(--cinza-claro);
+    color:var(--cinza-escuro);
+    padding:0 0 60px 0;
+  }
+  h1,h2,h3{font-family:'Fredoka', sans-serif; margin:0;}
+  .faixa-topo{
+    background:var(--verde-escuro);
+    color:var(--branco);
+    padding:22px 24px;
+    text-align:center;
+  }
+  .faixa-topo h1{font-size:1.5rem; color:var(--branco);}
+  .faixa-topo p{margin:6px 0 0; opacity:.85; font-size:.9rem;}
+  .aviso-teste{
+    max-width:760px;
+    margin:18px auto 0;
+    background:#FFF6E8;
+    border:1px solid var(--dourado-claro);
+    border-radius:var(--raio);
+    padding:14px 18px;
+    font-size:.88rem;
+    color:var(--cinza-escuro);
+  }
+  .aviso-teste b{color:var(--dourado-escuro);}
+  .stepper{
+    max-width:760px;
+    margin:22px auto 0;
+    display:flex;
+    justify-content:space-between;
+    padding:0 8px;
+  }
+  .step{
+    flex:1;
+    text-align:center;
+    font-size:.8rem;
+    color:var(--cinza-medio);
+    position:relative;
+    font-weight:700;
+  }
+  .step .bolha{
+    width:30px; height:30px; border-radius:50%;
+    background:var(--branco); border:2px solid var(--cinza-medio);
+    color:var(--cinza-medio);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 6px; font-family:'Fredoka',sans-serif; font-size:.95rem;
+    transition:.3s;
+  }
+  .step.ativo .bolha{background:var(--verde-medio); border-color:var(--verde-medio); color:var(--branco);}
+  .step.feito .bolha{background:var(--verde-claro); border-color:var(--verde-claro); color:var(--verde-escuro);}
+  .step.ativo{color:var(--verde-escuro);}
+  .container{
+    max-width:760px;
+    margin:24px auto;
+    padding:0 16px;
+  }
+  .card{
+    background:var(--branco);
+    border-radius:var(--raio);
+    padding:26px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+    display:none;
+  }
+  .card.ativo{display:block; animation:surgir .35s ease;}
+  @keyframes surgir{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .card h2{color:var(--verde-escuro); font-size:1.25rem; margin-bottom:4px;}
+  .card .sub{color:var(--cinza-medio); font-size:.88rem; margin-bottom:20px;}
+  label{display:block; font-weight:700; font-size:.85rem; margin:14px 0 6px; color:var(--verde-escuro);}
+  textarea, input[type=text], select{
+    width:100%; padding:11px 12px; border:1px solid #ccc; border-radius:8px;
+    font-family:'Nunito Sans',sans-serif; font-size:.92rem; resize:vertical;
+  }
+  textarea{min-height:90px;}
+  .checkbox-linha{display:flex; align-items:center; gap:8px; margin-top:14px;}
+  .checkbox-linha input{width:auto;}
+  .checkbox-linha label{margin:0; font-weight:400; color:var(--cinza-escuro);}
+  button{
+    font-family:'Fredoka',sans-serif;
+    border:none; border-radius:10px; padding:12px 22px;
+    font-size:.95rem; cursor:pointer; transition:.2s;
+  }
+  .btn-principal{background:var(--verde-medio); color:var(--branco); margin-top:22px;}
+  .btn-principal:hover{background:var(--verde-escuro);}
+  .btn-principal:disabled{background:#aaa; cursor:not-allowed;}
+  .btn-secundario{background:var(--cinza-claro); color:var(--cinza-escuro); margin-top:22px; margin-right:8px;}
+  .carregando{
+    text-align:center; padding:30px 10px;
+  }
+  .spinner{
+    width:42px; height:42px; border:4px solid var(--cinza-claro);
+    border-top:4px solid var(--verde-medio); border-radius:50%;
+    margin:0 auto 16px; animation:girar 1s linear infinite;
+  }
+  @keyframes girar{to{transform:rotate(360deg);}}
+  .msg-carregando{color:var(--cinza-medio); font-size:.9rem; min-height:20px;}
+  /* Etapa WhatsApp */
+  .telefone-mock{
+    max-width:320px; margin:0 auto;
+    background:#0b141a; border-radius:26px; padding:14px 10px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);
+  }
+  .tela-whats{
+    background:#e5ddd5; border-radius:16px; padding:14px 10px; min-height:220px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .contato-whats{
+    background:#075E54; color:#fff; padding:8px 12px; border-radius:10px 10px 0 0;
+    font-size:.82rem; font-weight:700; margin:-14px -10px 10px;
+  }
+  .bolha-whats{
+    background:#DCF8C6; border-radius:8px; padding:10px 12px; font-size:.82rem;
+    max-width:88%; box-shadow:0 1px 1px rgba(0,0,0,.1);
+    opacity:0; transform:translateY(10px);
+    transition:opacity .5s ease, transform .5s ease;
+    white-space:pre-line;
+  }
+  .bolha-whats.mostrar{opacity:1; transform:translateY(0);}
+  .hora-whats{display:block; text-align:right; font-size:.68rem; color:#667781; margin-top:6px;}
+  .legenda-etapa2{text-align:center; color:var(--cinza-medio); font-size:.85rem; margin-top:18px;}
+  /* Painel do voluntário */
+  .campo-ia{
+    border:1px solid var(--verde-claro); background:#F7FBF1;
+  }
+  .rotulo-ia{
+    font-size:.7rem; background:var(--verde-claro); color:var(--verde-escuro);
+    padding:2px 8px; border-radius:20px; margin-left:6px; font-weight:700;
+  }
+  .grade-acoes{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:24px;
+  }
+  .acao{
+    padding:14px; border-radius:10px; border:2px solid var(--cinza-claro);
+    background:var(--branco); cursor:pointer; text-align:left; font-family:'Nunito Sans',sans-serif;
+  }
+  .acao b{display:block; font-family:'Fredoka',sans-serif; color:var(--verde-escuro); margin-bottom:3px;}
+  .acao span{font-size:.8rem; color:var(--cinza-medio);}
+  .acao:hover{border-color:var(--verde-medio);}
+  .confirmacao{
+    margin-top:20px; padding:16px; border-radius:10px; background:#F7FBF1;
+    border:1px solid var(--verde-claro); display:none; font-size:.9rem;
+  }
+  .erro-caixa{
+    margin-top:16px; padding:14px; border-radius:10px; background:#FDEEEE;
+    border:1px solid #E0A0A0; font-size:.86rem; display:none;
+  }
+  @media(max-width:600px){.grade-acoes{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="faixa-topo">
+  <h1>🌿 MACACA — Módulo de Denúncias Ambientais</h1>
+  <p>Protótipo funcional para teste — Movimento Artístico, Cultural e Ambiental de Caeté</p>
+</div>
+
+<div class="aviso-teste">
+  <b>O que é real neste teste:</b> quando você enviar a denúncia abaixo, o texto é enviado de verdade para a IA (Inteligência Artificial) da Claude, que organiza as informações em campos estruturados — isso é o mesmo processo que rodaria em produção.<br><br>
+  <b>O que é simulado:</b> a chegada da mensagem no WhatsApp (etapa 2) é uma animação visual. Em produção, esse envio seria feito por um serviço chamado <b>CallMeBot</b> (um serviço gratuito que manda mensagens de WhatsApp automaticamente), acionado por uma Vercel Function (um pequeno programa que roda no servidor) — e por isso depende de um número de telefone e uma chave de acesso (API key) configurados, que ainda não estão nesse teste.
+</div>
+
+<div class="stepper">
+  <div class="step ativo" id="step1"><div class="bolha">1</div>Formulário</div>
+  <div class="step" id="step2"><div class="bolha">2</div>Notificação</div>
+  <div class="step" id="step3"><div class="bolha">3</div>Painel do voluntário</div>
+</div>
+
+<div class="container">
+
+  <!-- ETAPA 1: FORMULÁRIO -->
+  <div class="card ativo" id="card1">
+    <h2>Fazer uma denúncia</h2>
+    <p class="sub">Preencha como se você fosse um morador relatando um problema ambiental em Caeté.</p>
+
+    <label>O que está acontecendo? *</label>
+    <textarea id="descricao" placeholder="Ex: Tem uma queimada grande atrás do bairro São Sebastião, começou ontem de noite e a fumaça está forte hoje de manhã..."></textarea>
+
+    <label>Onde fica? (bairro, ponto de referência...)</label>
+    <input type="text" id="local" placeholder="Ex: Bairro São Sebastião, perto da mineradora">
+
+    <label>Seu contato (opcional)</label>
+    <input type="text" id="contato" placeholder="Telefone ou e-mail, se quiser ser avisado do retorno">
+
+    <div class="checkbox-linha">
+      <input type="checkbox" id="anonimo">
+      <label for="anonimo">Prefiro não me identificar</label>
+    </div>
+
+    <button class="btn-principal" id="btnEnviar" onclick="enviarDenuncia()">Enviar denúncia</button>
+
+    <div class="erro-caixa" id="caixaErro"></div>
+  </div>
+
+  <!-- CARREGANDO -->
+  <div class="card" id="cardCarregando">
+    <div class="carregando">
+      <div class="spinner"></div>
+      <div class="msg-carregando" id="msgCarregando">Organizando sua denúncia...</div>
+    </div>
+  </div>
+
+  <!-- ETAPA 2: NOTIFICAÇÃO WHATSAPP -->
+  <div class="card" id="card2">
+    <h2>Chegando no WhatsApp do voluntário</h2>
+    <p class="sub">É assim que a mensagem apareceria no celular de quem está de plantão.</p>
+
+    <div class="telefone-mock">
+      <div class="tela-whats">
+        <div class="contato-whats">🐒 MACACA — Alertas de Denúncia</div>
+        <div class="bolha-whats" id="bolhaWhats"></div>
+      </div>
+    </div>
+
+    <p class="legenda-etapa2">⏱️ Em produção, essa mensagem chegaria em cerca de 30 segundos após o envio do formulário.</p>
+
+    <button class="btn-principal" id="btnAbrirPainel" onclick="mostrarPainel()" style="display:none;">Abrir painel do voluntário</button>
+  </div>
+
+  <!-- ETAPA 3: PAINEL DO VOLUNTÁRIO -->
+  <div class="card" id="card3">
+    <h2>Painel do voluntário</h2>
+    <p class="sub">A IA organizou os campos abaixo — revise, edite o que for preciso, e só depois decida o que fazer. <b>Nenhuma ação é automática.</b></p>
+
+    <label>Categoria <span class="rotulo-ia">Sugerido pela IA</span></label>
+    <select id="fCategoria" class="campo-ia">
+      <option>Desmatamento</option>
+      <option>Queimada</option>
+      <option>Poluição da água</option>
+      <option>Poluição sonora</option>
+      <option>Maus-tratos a animais</option>
+      <option>Construção irregular</option>
+      <option>Mineração irregular</option>
+      <option>Outro</option>
+    </select>
+
+    <label>Gravidade <span class="rotulo-ia">Sugerido pela IA</span></label>
+    <select id="fGravidade" class="campo-ia">
+      <option>Baixa</option>
+      <option>Média</option>
+      <option>Alta</option>
+    </select>
+
+    <label>Local</label>
+    <input type="text" id="fLocal" class="campo-ia">
+
+    <label>Resumo curto (para notícia/alerta) <span class="rotulo-ia">Sugerido pela IA</span></label>
+    <input type="text" id="fResumoCurto" class="campo-ia">
+
+    <label>Resumo completo <span class="rotulo-ia">Sugerido pela IA</span></label>
+    <textarea id="fResumoCompleto" class="campo-ia"></textarea>
+
+    <label>Órgão recomendado para encaminhar <span class="rotulo-ia">Sugerido pela IA</span></label>
+    <select id="fOrgao" class="campo-ia">
+      <option>IBAMA (Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis)</option>
+      <option>IEF-MG (Instituto Estadual de Florestas de Minas Gerais)</option>
+      <option>Prefeitura de Caeté</option>
+      <option>Polícia Ambiental</option>
+      <option>Nenhum — tratar internamente</option>
+    </select>
+
+    <div class="grade-acoes">
+      <button class="acao" onclick="decidir('Publicar como notícia')">
+        <b>📰 Publicar como notícia</b>
+        <span>Vai para o site do MACACA como um alerta público</span>
+      </button>
+      <button class="acao" onclick="decidir('Encaminhar ao órgão')">
+        <b>📤 Encaminhar ao órgão</b>
+        <span>Envia o resumo por e-mail ao órgão selecionado acima</span>
+      </button>
+      <button class="acao" onclick="decidir('Contatar denunciante')">
+        <b>📞 Contatar denunciante</b>
+        <span>Abre um retorno para quem enviou a denúncia</span>
+      </button>
+      <button class="acao" onclick="decidir('Arquivar')">
+        <b>🗄️ Arquivar</b>
+        <span>Guarda o registro sem tomar nenhuma ação agora</span>
+      </button>
+    </div>
+
+    <div class="confirmacao" id="caixaConfirmacao"></div>
+
+    <button class="btn-secundario" onclick="recomecar()" style="margin-top:20px;">Testar de novo com outra denúncia</button>
+  </div>
+
+</div>
+
+<script>
+let dadosIA = null;
+
+function irParaEtapa(n){
+  document.querySelectorAll('.step').forEach((s,i)=>{
+    s.classList.remove('ativo','feito');
+    if(i+1 < n) s.classList.add('feito');
+    if(i+1 === n) s.classList.add('ativo');
+  });
+}
+
+async function enviarDenuncia(){
+  const descricao = document.getElementById('descricao').value.trim();
+  const local = document.getElementById('local').value.trim();
+  const caixaErro = document.getElementById('caixaErro');
+  caixaErro.style.display='none';
+
+  if(!descricao){
+    caixaErro.textContent = 'Descreva o que está acontecendo antes de enviar.';
+    caixaErro.style.display='block';
+    return;
+  }
+
+  document.getElementById('card1').classList.remove('ativo');
+  document.getElementById('cardCarregando').classList.add('ativo');
+
+  const mensagens = [
+    'Lendo a denúncia...',
+    'Identificando categoria e gravidade...',
+    'Organizando os campos...',
+    'Quase lá...'
+  ];
+  let i=0;
+  const msgEl = document.getElementById('msgCarregando');
+  msgEl.textContent = mensagens[0];
+  const intervalo = setInterval(()=>{
+    i = (i+1) % mensagens.length;
+    msgEl.textContent = mensagens[i];
+  }, 1400);
+
+  try{
+    const resposta = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: `Você organiza denúncias ambientais para uma ONG brasileira chamada MACACA, em Caeté, Minas Gerais. Responda APENAS com um objeto JSON válido, sem markdown, sem texto antes ou depois, com exatamente estas chaves:
+{
+  "categoria": um destes valores exatos -> "Desmatamento" | "Queimada" | "Poluição da água" | "Poluição sonora" | "Maus-tratos a animais" | "Construção irregular" | "Mineração irregular" | "Outro",
+  "gravidade": "Baixa" | "Média" | "Alta",
+  "local": string curta com o local mencionado (ou "Não informado"),
+  "resumo_curto": string com até 12 palavras, tom de manchete,
+  "resumo_completo": string com 2 a 4 frases reorganizando a denúncia de forma clara e neutra,
+  "orgao_recomendado": um destes valores exatos -> "IBAMA (Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis)" | "IEF-MG (Instituto Estadual de Florestas de Minas Gerais)" | "Prefeitura de Caeté" | "Polícia Ambiental" | "Nenhum — tratar internamente"
+}`,
+        messages: [
+          { role: "user", content: `Descrição da denúncia: ${descricao}\nLocal informado pelo morador: ${local || "não informado"}` }
+        ],
+      })
+    });
+
+    const data = await resposta.json();
+    const textoResposta = data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    const limpo = textoResposta.replace(/```json|```/g,'').trim();
+    dadosIA = JSON.parse(limpo);
+
+  } catch(erro){
+    console.error('Erro ao chamar a IA:', erro);
+    dadosIA = {
+      categoria: "Outro",
+      gravidade: "Média",
+      local: local || "Não informado",
+      resumo_curto: "Denúncia recebida — revisar manualmente",
+      resumo_completo: descricao,
+      orgao_recomendado: "Nenhum — tratar internamente"
+    };
+  }
+
+  clearInterval(intervalo);
+  document.getElementById('cardCarregando').classList.remove('ativo');
+  document.getElementById('card2').classList.add('ativo');
+  irParaEtapa(2);
+  mostrarWhatsapp();
+}
+
+function mostrarWhatsapp(){
+  const bolha = document.getElementById('bolhaWhats');
+  const agora = new Date();
+  const hora = agora.getHours().toString().padStart(2,'0')+':'+agora.getMinutes().toString().padStart(2,'0');
+
+  bolha.innerHTML =
+    `🚨 <b>Nova denúncia recebida</b>\n\n`+
+    `Categoria: ${dadosIA.categoria}\n`+
+    `Gravidade: ${dadosIA.gravidade}\n`+
+    `Local: ${dadosIA.local}\n\n`+
+    `"${dadosIA.resumo_curto}"\n\n`+
+    `Toque para abrir o painel e revisar.`+
+    `<span class="hora-whats">${hora}</span>`;
+
+  setTimeout(()=>{
+    bolha.classList.add('mostrar');
+    document.getElementById('btnAbrirPainel').style.display='inline-block';
+  }, 900);
+}
+
+function mostrarPainel(){
+  document.getElementById('fCategoria').value = dadosIA.categoria;
+  document.getElementById('fGravidade').value = dadosIA.gravidade;
+  document.getElementById('fLocal').value = dadosIA.local;
+  document.getElementById('fResumoCurto').value = dadosIA.resumo_curto;
+  document.getElementById('fResumoCompleto').value = dadosIA.resumo_completo;
+  document.getElementById('fOrgao').value = dadosIA.orgao_recomendado;
+
+  document.getElementById('card2').classList.remove('ativo');
+  document.getElementById('card3').classList.add('ativo');
+  irParaEtapa(3);
+}
+
+function decidir(acao){
+  const caixa = document.getElementById('caixaConfirmacao');
+  const textos = {
+    'Publicar como notícia': 'Em produção: um item seria criado no CMS (sistema de gestão de conteúdo) do site com os campos revisados acima, para publicação como alerta público.',
+    'Encaminhar ao órgão': `Em produção: um e-mail seria enviado, via Resend (serviço de envio de e-mails), para o órgão selecionado: ${document.getElementById('fOrgao').value}.`,
+    'Contatar denunciante': 'Em produção: se o morador deixou contato, ele receberia uma mensagem de retorno confirmando o recebimento e o encaminhamento.',
+    'Arquivar': 'O registro seria salvo no banco de dados (Supabase) sem nenhuma ação externa, mantendo o histórico.'
+  };
+  caixa.innerHTML = `<b>✅ Ação escolhida: ${acao}</b><br>${textos[acao]}`;
+  caixa.style.display='block';
+}
+
+function recomecar(){
+  document.getElementById('card3').classList.remove('ativo');
+  document.getElementById('caixaConfirmacao').style.display='none';
+  document.getElementById('bolhaWhats').classList.remove('mostrar');
+  document.getElementById('btnAbrirPainel').style.display='none';
+  document.getElementById('descricao').value='';
+  document.getElementById('local').value='';
+  document.getElementById('contato').value='';
+  document.getElementById('anonimo').checked=false;
+  document.getElementById('card1').classList.add('ativo');
+  irParaEtapa(1);
+}
+</script>
+
+</body>
+</html>

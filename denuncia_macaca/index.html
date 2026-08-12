@@ -216,6 +216,10 @@
     <label>Onde fica? (bairro, ponto de referência...)</label>
     <input type="text" id="local" placeholder="Ex: Bairro São Sebastião, perto da mineradora">
 
+    <label>Foto (opcional)</label>
+    <input type="file" id="foto" accept="image/*" onchange="previsualizarFoto(event)">
+    <img id="previaFoto" style="display:none; max-width:100%; border-radius:10px; margin-top:12px; border:2px solid var(--verde-claro);">
+
     <label>Seu contato (opcional)</label>
     <input type="text" id="contato" placeholder="Telefone ou e-mail, se quiser ser avisado do retorno">
 
@@ -258,6 +262,11 @@
   <div class="card" id="card3">
     <h2>Painel do voluntário</h2>
     <p class="sub">A IA organizou os campos abaixo — revise, edite o que for preciso, e só depois decida o que fazer. <b>Nenhuma ação é automática.</b></p>
+
+    <div id="blocoFotoPainel" style="display:none; margin-bottom:20px;">
+      <label style="margin-top:0;">Foto enviada pelo morador</label>
+      <img id="fotoPainel" style="max-width:100%; border-radius:10px; border:2px solid var(--verde-claro);">
+    </div>
 
     <label>Categoria <span class="rotulo-ia">Sugerido pela IA</span></label>
     <select id="fCategoria" class="campo-ia">
@@ -328,6 +337,7 @@
 
 <script>
 let dadosIA = null;
+let fotoBase64 = null;
 
 function irParaEtapa(n){
   document.querySelectorAll('.step').forEach((s,i)=>{
@@ -335,6 +345,19 @@ function irParaEtapa(n){
     if(i+1 < n) s.classList.add('feito');
     if(i+1 === n) s.classList.add('ativo');
   });
+}
+
+function previsualizarFoto(evento){
+  const arquivo = evento.target.files[0];
+  if(!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = function(e){
+    fotoBase64 = e.target.result;
+    const img = document.getElementById('previaFoto');
+    img.src = fotoBase64;
+    img.style.display = 'block';
+  };
+  leitor.readAsDataURL(arquivo);
 }
 
 async function enviarDenuncia(){
@@ -407,7 +430,8 @@ function mostrarWhatsapp(){
     `🚨 <b>Nova denúncia recebida</b>\n\n`+
     `Categoria: ${dadosIA.categoria}\n`+
     `Gravidade: ${dadosIA.gravidade}\n`+
-    `Local: ${dadosIA.local}\n\n`+
+    `Local: ${dadosIA.local}\n`+
+    (fotoBase64 ? `📷 Foto anexada\n\n` : `\n`)+
     `"${dadosIA.resumo_curto}"\n\n`+
     `Toque para abrir o painel e revisar.`+
     `<span class="hora-whats">${hora}</span>`;
@@ -425,6 +449,13 @@ function mostrarPainel(){
   document.getElementById('fResumoCurto').value = dadosIA.resumo_curto;
   document.getElementById('fResumoCompleto').value = dadosIA.resumo_completo;
   document.getElementById('fOrgao').value = dadosIA.orgao_recomendado;
+
+  if(fotoBase64){
+    document.getElementById('fotoPainel').src = fotoBase64;
+    document.getElementById('blocoFotoPainel').style.display = 'block';
+  } else {
+    document.getElementById('blocoFotoPainel').style.display = 'none';
+  }
 
   document.getElementById('card2').classList.remove('ativo');
   document.getElementById('card3').classList.add('ativo');
@@ -467,6 +498,9 @@ function recomecar(){
   document.getElementById('local').value='';
   document.getElementById('contato').value='';
   document.getElementById('anonimo').checked=false;
+  document.getElementById('foto').value='';
+  document.getElementById('previaFoto').style.display='none';
+  fotoBase64 = null;
   document.querySelectorAll('.check-acao').forEach(c => c.checked = false);
   document.getElementById('btnConfirmarAcoes').disabled = true;
   document.getElementById('card1').classList.add('ativo');

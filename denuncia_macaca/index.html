@@ -193,8 +193,8 @@
 </div>
 
 <div class="aviso-teste">
-  <b>O que é real neste teste:</b> quando você enviar a denúncia abaixo, o texto é enviado de verdade para a IA (Inteligência Artificial) da Claude, que organiza as informações em campos estruturados — isso é o mesmo processo que rodaria em produção.<br><br>
-  <b>O que é simulado:</b> a chegada da mensagem no WhatsApp (etapa 2) é uma animação visual. Em produção, esse envio seria feito por um serviço chamado <b>CallMeBot</b> (um serviço gratuito que manda mensagens de WhatsApp automaticamente), acionado por uma Vercel Function (um pequeno programa que roda no servidor) — e por isso depende de um número de telefone e uma chave de acesso (API key) configurados, que ainda não estão nesse teste.
+  <b>O que é real neste teste:</b> quando você enviar a denúncia abaixo, o texto é enviado de verdade para uma IA (Inteligência Artificial) da Groq, através de uma Vercel Function já publicada (um pequeno programa que roda em segurança no servidor, guardando a chave de acesso protegida) — isso é o mesmo processo que rodaria em produção.<br><br>
+  <b>O que é simulado:</b> a chegada da mensagem no WhatsApp (etapa 2) é uma animação visual. Em produção, esse envio seria feito por um serviço chamado <b>CallMeBot</b> (um serviço gratuito que manda mensagens de WhatsApp automaticamente), acionado também por uma Vercel Function — e por isso depende de um número de telefone e uma chave de acesso configurados, que ainda não estão nesse teste.
 </div>
 
 <div class="stepper">
@@ -367,31 +367,17 @@ async function enviarDenuncia(){
   }, 1400);
 
   try{
-    const resposta = await fetch("https://api.anthropic.com/v1/messages", {
+    const resposta = await fetch("https://macaca-denuncia-api.vercel.app/api/organizar-denuncia", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1000,
-        system: `Você organiza denúncias ambientais para uma ONG brasileira chamada MACACA, em Caeté, Minas Gerais. Responda APENAS com um objeto JSON válido, sem markdown, sem texto antes ou depois, com exatamente estas chaves:
-{
-  "categoria": um destes valores exatos -> "Desmatamento" | "Queimada" | "Poluição da água" | "Poluição sonora" | "Maus-tratos a animais" | "Construção irregular" | "Mineração irregular" | "Outro",
-  "gravidade": "Baixa" | "Média" | "Alta",
-  "local": string curta com o local mencionado (ou "Não informado"),
-  "resumo_curto": string com até 12 palavras, tom de manchete,
-  "resumo_completo": string com 2 a 4 frases reorganizando a denúncia de forma clara e neutra,
-  "orgao_recomendado": um destes valores exatos -> "IBAMA (Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis)" | "IEF-MG (Instituto Estadual de Florestas de Minas Gerais)" | "Prefeitura de Caeté" | "Polícia Ambiental" | "Nenhum — tratar internamente"
-}`,
-        messages: [
-          { role: "user", content: `Descrição da denúncia: ${descricao}\nLocal informado pelo morador: ${local || "não informado"}` }
-        ],
-      })
+      body: JSON.stringify({ descricao: descricao, local: local })
     });
 
-    const data = await resposta.json();
-    const textoResposta = data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
-    const limpo = textoResposta.replace(/```json|```/g,'').trim();
-    dadosIA = JSON.parse(limpo);
+    if(!resposta.ok){
+      throw new Error('Resposta da função não foi bem-sucedida');
+    }
+
+    dadosIA = await resposta.json();
 
   } catch(erro){
     console.error('Erro ao chamar a IA:', erro);

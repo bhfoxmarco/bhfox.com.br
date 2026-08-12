@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MACACA — Teste do Módulo de Denúncias</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --verde-escuro:#1E3D17;
@@ -14,42 +14,45 @@
     --dourado-claro:#E8A33D;
     --dourado-escuro:#C5752A;
     --cinza-escuro:#2B2B2B;
-    --cinza-medio:#5A5A5A;
+    --cinza-medio:#3D3D3D;
     --cinza-claro:#EDEDED;
     --branco:#FFFFFF;
     --raio:14px;
   }
   *{box-sizing:border-box;}
+  html{font-size:19px;}
   body{
     margin:0;
-    font-family:'Nunito Sans', sans-serif;
+    font-family:'Atkinson Hyperlegible', sans-serif;
     background:var(--cinza-claro);
     color:var(--cinza-escuro);
     padding:0 0 60px 0;
+    line-height:1.55;
   }
-  h1,h2,h3{font-family:'Fredoka', sans-serif; margin:0;}
+  h1,h2,h3{font-family:'Fredoka', sans-serif; margin:0; line-height:1.25;}
   .faixa-topo{
     background:var(--verde-escuro);
     color:var(--branco);
-    padding:22px 24px;
+    padding:26px 24px;
     text-align:center;
   }
-  .faixa-topo h1{font-size:1.5rem; color:var(--branco);}
-  .faixa-topo p{margin:6px 0 0; opacity:.85; font-size:.9rem;}
+  .faixa-topo h1{font-size:1.7rem; color:var(--branco);}
+  .faixa-topo p{margin:8px 0 0; opacity:.95; font-size:1.05rem;}
   .aviso-teste{
     max-width:760px;
-    margin:18px auto 0;
+    margin:20px auto 0;
     background:#FFF6E8;
     border:1px solid var(--dourado-claro);
     border-radius:var(--raio);
-    padding:14px 18px;
-    font-size:.88rem;
+    padding:18px 20px;
+    font-size:1rem;
+    line-height:1.6;
     color:var(--cinza-escuro);
   }
   .aviso-teste b{color:var(--dourado-escuro);}
   .stepper{
     max-width:760px;
-    margin:22px auto 0;
+    margin:26px auto 0;
     display:flex;
     justify-content:space-between;
     padding:0 8px;
@@ -57,17 +60,17 @@
   .step{
     flex:1;
     text-align:center;
-    font-size:.8rem;
+    font-size:.95rem;
     color:var(--cinza-medio);
     position:relative;
     font-weight:700;
   }
   .step .bolha{
-    width:30px; height:30px; border-radius:50%;
-    background:var(--branco); border:2px solid var(--cinza-medio);
+    width:42px; height:42px; border-radius:50%;
+    background:var(--branco); border:3px solid var(--cinza-medio);
     color:var(--cinza-medio);
     display:flex; align-items:center; justify-content:center;
-    margin:0 auto 6px; font-family:'Fredoka',sans-serif; font-size:.95rem;
+    margin:0 auto 8px; font-family:'Fredoka',sans-serif; font-size:1.2rem; font-weight:700;
     transition:.3s;
   }
   .step.ativo .bolha{background:var(--verde-medio); border-color:var(--verde-medio); color:var(--branco);}
@@ -75,97 +78,102 @@
   .step.ativo{color:var(--verde-escuro);}
   .container{
     max-width:760px;
-    margin:24px auto;
+    margin:26px auto;
     padding:0 16px;
   }
   .card{
     background:var(--branco);
     border-radius:var(--raio);
-    padding:26px;
+    padding:30px;
     box-shadow:0 2px 10px rgba(0,0,0,.06);
     display:none;
   }
   .card.ativo{display:block; animation:surgir .35s ease;}
   @keyframes surgir{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
-  .card h2{color:var(--verde-escuro); font-size:1.25rem; margin-bottom:4px;}
-  .card .sub{color:var(--cinza-medio); font-size:.88rem; margin-bottom:20px;}
-  label{display:block; font-weight:700; font-size:.85rem; margin:14px 0 6px; color:var(--verde-escuro);}
+  .card h2{color:var(--verde-escuro); font-size:1.6rem; margin-bottom:6px; font-weight:700;}
+  .card .sub{color:var(--cinza-medio); font-size:1.05rem; margin-bottom:24px; line-height:1.55;}
+  label{display:block; font-weight:700; font-size:1.05rem; margin:20px 0 8px; color:var(--verde-escuro);}
   textarea, input[type=text], select{
-    width:100%; padding:11px 12px; border:1px solid #ccc; border-radius:8px;
-    font-family:'Nunito Sans',sans-serif; font-size:.92rem; resize:vertical;
+    width:100%; padding:14px 16px; border:2px solid #999; border-radius:10px;
+    font-family:'Atkinson Hyperlegible',sans-serif; font-size:1.05rem; resize:vertical;
+    min-height:52px; color:var(--cinza-escuro);
   }
-  textarea{min-height:90px;}
-  .checkbox-linha{display:flex; align-items:center; gap:8px; margin-top:14px;}
-  .checkbox-linha input{width:auto;}
-  .checkbox-linha label{margin:0; font-weight:400; color:var(--cinza-escuro);}
+  textarea{min-height:110px; line-height:1.5;}
+  select{cursor:pointer;}
+  .checkbox-linha{display:flex; align-items:center; gap:10px; margin-top:18px;}
+  .checkbox-linha input{width:24px; height:24px;}
+  .checkbox-linha label{margin:0; font-weight:400; font-size:1.05rem; color:var(--cinza-escuro);}
   button{
-    font-family:'Fredoka',sans-serif;
-    border:none; border-radius:10px; padding:12px 22px;
-    font-size:.95rem; cursor:pointer; transition:.2s;
+    font-family:'Atkinson Hyperlegible',sans-serif; font-weight:700;
+    border:none; border-radius:10px; padding:16px 28px;
+    font-size:1.1rem; cursor:pointer; transition:.2s;
+    min-height:52px;
   }
-  .btn-principal{background:var(--verde-medio); color:var(--branco); margin-top:22px;}
+  .btn-principal{background:var(--verde-medio); color:var(--branco); margin-top:26px; width:100%;}
   .btn-principal:hover{background:var(--verde-escuro);}
   .btn-principal:disabled{background:#aaa; cursor:not-allowed;}
-  .btn-secundario{background:var(--cinza-claro); color:var(--cinza-escuro); margin-top:22px; margin-right:8px;}
+  .btn-secundario{background:var(--cinza-claro); color:var(--cinza-escuro); margin-top:26px; margin-right:8px;}
   .carregando{
-    text-align:center; padding:30px 10px;
+    text-align:center; padding:36px 10px;
   }
   .spinner{
-    width:42px; height:42px; border:4px solid var(--cinza-claro);
-    border-top:4px solid var(--verde-medio); border-radius:50%;
-    margin:0 auto 16px; animation:girar 1s linear infinite;
+    width:50px; height:50px; border:5px solid var(--cinza-claro);
+    border-top:5px solid var(--verde-medio); border-radius:50%;
+    margin:0 auto 18px; animation:girar 1s linear infinite;
   }
   @keyframes girar{to{transform:rotate(360deg);}}
-  .msg-carregando{color:var(--cinza-medio); font-size:.9rem; min-height:20px;}
+  .msg-carregando{color:var(--cinza-medio); font-size:1.05rem; min-height:24px;}
   /* Etapa WhatsApp */
   .telefone-mock{
-    max-width:320px; margin:0 auto;
+    max-width:340px; margin:0 auto;
     background:#0b141a; border-radius:26px; padding:14px 10px;
     box-shadow:0 6px 20px rgba(0,0,0,.25);
   }
   .tela-whats{
-    background:#e5ddd5; border-radius:16px; padding:14px 10px; min-height:220px;
+    background:#e5ddd5; border-radius:16px; padding:14px 10px; min-height:230px;
     display:flex; flex-direction:column; justify-content:flex-end;
   }
   .contato-whats{
-    background:#075E54; color:#fff; padding:8px 12px; border-radius:10px 10px 0 0;
-    font-size:.82rem; font-weight:700; margin:-14px -10px 10px;
+    background:#075E54; color:#fff; padding:10px 12px; border-radius:10px 10px 0 0;
+    font-size:.95rem; font-weight:700; margin:-14px -10px 10px;
   }
   .bolha-whats{
-    background:#DCF8C6; border-radius:8px; padding:10px 12px; font-size:.82rem;
-    max-width:88%; box-shadow:0 1px 1px rgba(0,0,0,.1);
+    background:#DCF8C6; border-radius:8px; padding:12px 14px; font-size:.98rem;
+    line-height:1.5;
+    max-width:92%; box-shadow:0 1px 1px rgba(0,0,0,.1);
     opacity:0; transform:translateY(10px);
     transition:opacity .5s ease, transform .5s ease;
     white-space:pre-line;
   }
   .bolha-whats.mostrar{opacity:1; transform:translateY(0);}
-  .hora-whats{display:block; text-align:right; font-size:.68rem; color:#667781; margin-top:6px;}
-  .legenda-etapa2{text-align:center; color:var(--cinza-medio); font-size:.85rem; margin-top:18px;}
+  .hora-whats{display:block; text-align:right; font-size:.78rem; color:#667781; margin-top:8px;}
+  .legenda-etapa2{text-align:center; color:var(--cinza-medio); font-size:.98rem; margin-top:22px; line-height:1.5;}
   /* Painel do voluntário */
   .campo-ia{
-    border:1px solid var(--verde-claro); background:#F7FBF1;
+    border:2px solid var(--verde-claro); background:#F7FBF1;
   }
   .rotulo-ia{
-    font-size:.7rem; background:var(--verde-claro); color:var(--verde-escuro);
-    padding:2px 8px; border-radius:20px; margin-left:6px; font-weight:700;
+    font-size:.85rem; background:var(--verde-claro); color:var(--verde-escuro);
+    padding:3px 10px; border-radius:20px; margin-left:8px; font-weight:700;
   }
   .grade-acoes{
-    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:24px;
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px;
   }
   .acao{
-    padding:14px; border-radius:10px; border:2px solid var(--cinza-claro);
-    background:var(--branco); cursor:pointer; text-align:left; font-family:'Nunito Sans',sans-serif;
+    padding:18px; border-radius:10px; border:2px solid var(--cinza-claro);
+    background:var(--branco); cursor:pointer; text-align:left; font-family:'Atkinson Hyperlegible',sans-serif;
+    min-height:52px;
   }
-  .acao b{display:block; font-family:'Fredoka',sans-serif; color:var(--verde-escuro); margin-bottom:3px;}
-  .acao span{font-size:.8rem; color:var(--cinza-medio);}
+  .acao b{display:block; font-family:'Fredoka',sans-serif; font-size:1.15rem; color:var(--verde-escuro); margin-bottom:5px; font-weight:600;}
+  .acao span{font-size:.95rem; color:var(--cinza-medio); line-height:1.4;}
   .acao:hover{border-color:var(--verde-medio);}
   .confirmacao{
-    margin-top:20px; padding:16px; border-radius:10px; background:#F7FBF1;
-    border:1px solid var(--verde-claro); display:none; font-size:.9rem;
+    margin-top:22px; padding:18px; border-radius:10px; background:#F7FBF1;
+    border:2px solid var(--verde-claro); display:none; font-size:1.02rem; line-height:1.55;
   }
   .erro-caixa{
-    margin-top:16px; padding:14px; border-radius:10px; background:#FDEEEE;
-    border:1px solid #E0A0A0; font-size:.86rem; display:none;
+    margin-top:18px; padding:16px; border-radius:10px; background:#FDEEEE;
+    border:2px solid #E0A0A0; font-size:1rem; display:none;
   }
   @media(max-width:600px){.grade-acoes{grid-template-columns:1fr;}}
 </style>

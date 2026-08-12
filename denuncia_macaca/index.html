@@ -100,8 +100,16 @@
   }
   textarea{min-height:110px; line-height:1.5;}
   select{cursor:pointer;}
-  .checkbox-linha{display:flex; align-items:center; gap:10px; margin-top:18px;}
-  .checkbox-linha input{width:24px; height:24px;}
+  .botao-foto{
+    display:flex; align-items:center; gap:14px;
+    border:3px dashed var(--dourado-claro); background:#FFF9EF;
+    border-radius:10px; padding:18px; cursor:pointer;
+    min-height:60px; font-size:1.05rem; color:var(--dourado-escuro); font-weight:700;
+    transition:.2s;
+  }
+  .botao-foto:hover{background:#FFF3DE; border-color:var(--dourado-escuro);}
+  .icone-foto{font-size:1.9rem;}
+  .checkbox-linha{display:flex; align-items:center; gap:10px; margin-top:18px;}  .checkbox-linha input{width:24px; height:24px;}
   .checkbox-linha label{margin:0; font-weight:400; font-size:1.05rem; color:var(--cinza-escuro);}
   button{
     font-family:'Atkinson Hyperlegible',sans-serif; font-weight:700;
@@ -217,7 +225,11 @@
     <input type="text" id="local" placeholder="Ex: Bairro São Sebastião, perto da mineradora">
 
     <label>Foto (opcional)</label>
-    <input type="file" id="foto" accept="image/*" onchange="previsualizarFoto(event)">
+    <label for="foto" class="botao-foto">
+      <span class="icone-foto">📷</span>
+      <span id="textoFoto">Toque aqui para adicionar uma foto</span>
+    </label>
+    <input type="file" id="foto" accept="image/*" onchange="previsualizarFoto(event)" style="display:none;">
     <img id="previaFoto" style="display:none; max-width:100%; border-radius:10px; margin-top:12px; border:2px solid var(--verde-claro);">
 
     <label>Seu contato (opcional)</label>
@@ -356,6 +368,7 @@ function previsualizarFoto(evento){
     const img = document.getElementById('previaFoto');
     img.src = fotoBase64;
     img.style.display = 'block';
+    document.getElementById('textoFoto').textContent = '✅ ' + arquivo.name;
   };
   leitor.readAsDataURL(arquivo);
 }
@@ -500,6 +513,7 @@ function recomecar(){
   document.getElementById('anonimo').checked=false;
   document.getElementById('foto').value='';
   document.getElementById('previaFoto').style.display='none';
+  document.getElementById('textoFoto').textContent = 'Toque aqui para adicionar uma foto';
   fotoBase64 = null;
   document.querySelectorAll('.check-acao').forEach(c => c.checked = false);
   document.getElementById('btnConfirmarAcoes').disabled = true;

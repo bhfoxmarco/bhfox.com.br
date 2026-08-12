@@ -101,14 +101,29 @@
   textarea{min-height:110px; line-height:1.5;}
   select{cursor:pointer;}
   .botao-foto{
-    display:flex; align-items:center; gap:14px;
-    border:3px dashed var(--dourado-claro); background:#FFF9EF;
-    border-radius:10px; padding:18px; cursor:pointer;
-    min-height:60px; font-size:1.05rem; color:var(--dourado-escuro); font-weight:700;
+    display:flex; align-items:center; gap:16px;
+    border:2px solid var(--dourado-claro);
+    background:linear-gradient(135deg, #FFFBF4, #FFF3DE);
+    border-radius:14px; padding:16px 20px; cursor:pointer;
+    min-height:64px; box-shadow:0 2px 8px rgba(0,0,0,.06);
     transition:.2s;
   }
-  .botao-foto:hover{background:#FFF3DE; border-color:var(--dourado-escuro);}
-  .icone-foto{font-size:1.9rem;}
+  .botao-foto:hover{
+    box-shadow:0 4px 14px rgba(0,0,0,.1);
+    border-color:var(--dourado-escuro);
+    transform:translateY(-1px);
+  }
+  .icone-foto-selo{
+    width:52px; height:52px; min-width:52px; border-radius:50%;
+    background:var(--dourado-escuro);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icone-foto-selo svg{width:26px; height:26px; fill:#fff;}
+  .texto-foto-bloco{display:flex; flex-direction:column; gap:2px;}
+  .texto-foto-principal{font-weight:700; color:var(--cinza-escuro); font-size:1.05rem;}
+  .texto-foto-secundario{font-size:.88rem; color:var(--cinza-medio);}
+  .botao-foto.selecionada{border-color:var(--verde-claro); background:linear-gradient(135deg, #F7FBF1, #EEF7E3);}
+  .botao-foto.selecionada .icone-foto-selo{background:var(--verde-medio);}
   .checkbox-linha{display:flex; align-items:center; gap:10px; margin-top:18px;}  .checkbox-linha input{width:24px; height:24px;}
   .checkbox-linha label{margin:0; font-weight:400; font-size:1.05rem; color:var(--cinza-escuro);}
   button{
@@ -225,9 +240,14 @@
     <input type="text" id="local" placeholder="Ex: Bairro São Sebastião, perto da mineradora">
 
     <label>Foto (opcional)</label>
-    <label for="foto" class="botao-foto">
-      <span class="icone-foto">📷</span>
-      <span id="textoFoto">Toque aqui para adicionar uma foto</span>
+    <label for="foto" class="botao-foto" id="botaoFotoLabel">
+      <span class="icone-foto-selo" id="seloFoto">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 3L7.5 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.5L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+      </span>
+      <span class="texto-foto-bloco">
+        <span class="texto-foto-principal" id="textoFoto">Adicionar foto da denúncia</span>
+        <span class="texto-foto-secundario" id="textoFotoSecundario">Opcional — toque para escolher uma imagem</span>
+      </span>
     </label>
     <input type="file" id="foto" accept="image/*" onchange="previsualizarFoto(event)" style="display:none;">
     <img id="previaFoto" style="display:none; max-width:100%; border-radius:10px; margin-top:12px; border:2px solid var(--verde-claro);">
@@ -368,7 +388,9 @@ function previsualizarFoto(evento){
     const img = document.getElementById('previaFoto');
     img.src = fotoBase64;
     img.style.display = 'block';
-    document.getElementById('textoFoto').textContent = '✅ ' + arquivo.name;
+    document.getElementById('textoFoto').textContent = arquivo.name;
+    document.getElementById('textoFotoSecundario').textContent = 'Foto selecionada — toque para trocar';
+    document.getElementById('botaoFotoLabel').classList.add('selecionada');
   };
   leitor.readAsDataURL(arquivo);
 }
@@ -513,7 +535,9 @@ function recomecar(){
   document.getElementById('anonimo').checked=false;
   document.getElementById('foto').value='';
   document.getElementById('previaFoto').style.display='none';
-  document.getElementById('textoFoto').textContent = 'Toque aqui para adicionar uma foto';
+  document.getElementById('textoFoto').textContent = 'Adicionar foto da denúncia';
+  document.getElementById('textoFotoSecundario').textContent = 'Opcional — toque para escolher uma imagem';
+  document.getElementById('botaoFotoLabel').classList.remove('selecionada');
   fotoBase64 = null;
   document.querySelectorAll('.check-acao').forEach(c => c.checked = false);
   document.getElementById('btnConfirmarAcoes').disabled = true;

@@ -44,10 +44,10 @@
     background:#FFF6E8;
     border:1px solid var(--dourado-claro);
     border-radius:var(--raio);
-    padding:18px 20px;
-    font-size:1rem;
-    line-height:1.6;
-    color:var(--cinza-escuro);
+    padding:14px 18px;
+    font-size:.82rem;
+    line-height:1.5;
+    color:var(--cinza-medio);
   }
   .aviso-teste b{color:var(--dourado-escuro);}
   .stepper{
@@ -157,16 +157,23 @@
     padding:3px 10px; border-radius:20px; margin-left:8px; font-weight:700;
   }
   .grade-acoes{
-    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px;
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;
   }
   .acao{
     padding:18px; border-radius:10px; border:2px solid var(--cinza-claro);
     background:var(--branco); cursor:pointer; text-align:left; font-family:'Atkinson Hyperlegible',sans-serif;
     min-height:52px;
+    display:flex; align-items:flex-start; gap:14px;
   }
+  .acao input[type=checkbox]{
+    width:28px; height:28px; min-width:28px; margin-top:2px; cursor:pointer; accent-color:var(--verde-medio);
+  }
+  .acao .texto-acao{display:flex; flex-direction:column;}
   .acao b{display:block; font-family:'Fredoka',sans-serif; font-size:1.15rem; color:var(--verde-escuro); margin-bottom:5px; font-weight:600;}
   .acao span{font-size:.95rem; color:var(--cinza-medio); line-height:1.4;}
   .acao:hover{border-color:var(--verde-medio);}
+  .acao:has(input:checked){border-color:var(--verde-medio); background:#F7FBF1;}
+  #btnConfirmarAcoes{margin-top:20px;}
   .confirmacao{
     margin-top:22px; padding:18px; border-radius:10px; background:#F7FBF1;
     border:2px solid var(--verde-claro); display:none; font-size:1.02rem; line-height:1.55;
@@ -289,24 +296,28 @@
       <option>Nenhum — tratar internamente</option>
     </select>
 
+    <label style="margin-top:28px;">O que fazer com esta denúncia? <span style="font-weight:400; color:var(--cinza-medio); font-size:.92rem;">(pode marcar mais de uma)</span></label>
+
     <div class="grade-acoes">
-      <button class="acao" onclick="decidir('Publicar como notícia')">
-        <b>📰 Publicar como notícia</b>
-        <span>Vai para o site do MACACA como um alerta público</span>
-      </button>
-      <button class="acao" onclick="decidir('Encaminhar ao órgão')">
-        <b>📤 Encaminhar ao órgão</b>
-        <span>Envia o resumo por e-mail ao órgão selecionado acima</span>
-      </button>
-      <button class="acao" onclick="decidir('Contatar denunciante')">
-        <b>📞 Contatar denunciante</b>
-        <span>Abre um retorno para quem enviou a denúncia</span>
-      </button>
-      <button class="acao" onclick="decidir('Arquivar')">
-        <b>🗄️ Arquivar</b>
-        <span>Guarda o registro sem tomar nenhuma ação agora</span>
-      </button>
+      <label class="acao">
+        <input type="checkbox" class="check-acao" data-acao="Publicar como notícia" onchange="atualizarBotaoConfirmar()">
+        <span class="texto-acao"><b>📰 Publicar como notícia</b><span>Vai para o site do MACACA como um alerta público</span></span>
+      </label>
+      <label class="acao">
+        <input type="checkbox" class="check-acao" data-acao="Encaminhar ao órgão" onchange="atualizarBotaoConfirmar()">
+        <span class="texto-acao"><b>📤 Encaminhar ao órgão</b><span>Envia o resumo por e-mail ao órgão selecionado acima</span></span>
+      </label>
+      <label class="acao">
+        <input type="checkbox" class="check-acao" data-acao="Contatar denunciante" onchange="atualizarBotaoConfirmar()">
+        <span class="texto-acao"><b>📞 Contatar denunciante</b><span>Abre um retorno para quem enviou a denúncia</span></span>
+      </label>
+      <label class="acao">
+        <input type="checkbox" class="check-acao" data-acao="Arquivar" onchange="atualizarBotaoConfirmar()">
+        <span class="texto-acao"><b>🗄️ Arquivar</b><span>Guarda o registro sem tomar nenhuma ação agora</span></span>
+      </label>
     </div>
+
+    <button class="btn-principal" id="btnConfirmarAcoes" onclick="confirmarAcoes()" disabled>Confirmar decisão</button>
 
     <div class="confirmacao" id="caixaConfirmacao"></div>
 
@@ -434,16 +445,31 @@ function mostrarPainel(){
   irParaEtapa(3);
 }
 
-function decidir(acao){
-  const caixa = document.getElementById('caixaConfirmacao');
+function atualizarBotaoConfirmar(){
+  const marcadas = document.querySelectorAll('.check-acao:checked');
+  document.getElementById('btnConfirmarAcoes').disabled = marcadas.length === 0;
+  document.getElementById('caixaConfirmacao').style.display = 'none';
+}
+
+function confirmarAcoes(){
   const textos = {
     'Publicar como notícia': 'Em produção: um item seria criado no CMS (sistema de gestão de conteúdo) do site com os campos revisados acima, para publicação como alerta público.',
     'Encaminhar ao órgão': `Em produção: um e-mail seria enviado, via Resend (serviço de envio de e-mails), para o órgão selecionado: ${document.getElementById('fOrgao').value}.`,
     'Contatar denunciante': 'Em produção: se o morador deixou contato, ele receberia uma mensagem de retorno confirmando o recebimento e o encaminhamento.',
     'Arquivar': 'O registro seria salvo no banco de dados (Supabase) sem nenhuma ação externa, mantendo o histórico.'
   };
-  caixa.innerHTML = `<b>✅ Ação escolhida: ${acao}</b><br>${textos[acao]}`;
-  caixa.style.display='block';
+
+  const marcadas = Array.from(document.querySelectorAll('.check-acao:checked')).map(c => c.dataset.acao);
+  const caixa = document.getElementById('caixaConfirmacao');
+
+  let html = `<b>✅ ${marcadas.length > 1 ? 'Ações confirmadas' : 'Ação confirmada'}:</b><ul style="margin:10px 0 0 20px; padding:0;">`;
+  marcadas.forEach(acao => {
+    html += `<li style="margin-bottom:10px;"><b>${acao}</b> — ${textos[acao]}</li>`;
+  });
+  html += '</ul>';
+
+  caixa.innerHTML = html;
+  caixa.style.display = 'block';
 }
 
 function recomecar(){
@@ -455,6 +481,8 @@ function recomecar(){
   document.getElementById('local').value='';
   document.getElementById('contato').value='';
   document.getElementById('anonimo').checked=false;
+  document.querySelectorAll('.check-acao').forEach(c => c.checked = false);
+  document.getElementById('btnConfirmarAcoes').disabled = true;
   document.getElementById('card1').classList.add('ativo');
   irParaEtapa(1);
 }
